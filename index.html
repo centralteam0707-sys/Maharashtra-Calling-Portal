@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maharashtra Calling Data Portal</title>
+    <!-- Bootstrap 5 CSS CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Custom External CSS Link -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- Loading Spinner during sheet entry -->
+<div id="loadingSpinner" class="loading-overlay d-none">
+    <div class="text-center">
+        <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status"></div>
+        <div class="mt-2 fw-bold text-dark">Sending Data to Google Sheet... Please wait</div>
+    </div>
+</div>
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-xl-10">
+            <div class="form-container">
+                <div class="form-header d-flex align-items-center justify-content-between">
+                    <div>
+                        <h2 id="portalMainHeading" class="mb-1"><i class="fa-solid fa-phone-volume text-primary me-2"></i> Maharashtra Calling Portal</h2>
+                        <p class="text-muted mb-0">Cross-field arithmetic validation sync with custom caller registration.</p>
+                    </div>
+                    <span class="badge bg-dark p-2 fs-6">Live GitHub Portal</span>
+                </div>
+                <!-- Math Calculation Summary Alert -->
+                <div id="validationSummary" class="alert alert-info d-flex flex-wrap justify-content-between align-items-center mb-4 d-none">
+                    <div>
+                        <strong><i class="fa-solid fa-calculator me-2"></i> Live Balance Validation Metrics:</strong>
+                        <div class="mt-1 fs-7">
+                            Combined Sum of 9 Status Items: <span id="currentSum" class="fw-bold">0</span> / Expected Total Entry field: <span id="expectedTotal" class="fw-bold">0</span>
+                        </div>
+                    </div>
+                    <div id="statusBadgeContainer" class="mt-2 mt-md-0">
+                        <span id="mathStatusBadge" class="badge bg-warning text-dark live-badge">Awaiting Data...</span>
+                    </div>
+                </div>
+                <form id="callerForm" novalidate>
+                    <!-- SECTION 1: Personal Info & Dynamic Fields -->
+                    <div class="section-title">1. Assigned Location & Info</div>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label for="districtSelect" class="form-label required">District</label>
+                            <select id="districtSelect" name="district" class="form-select" required>
+                                <option value="" selected disabled>-- Select District --</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="nameSelect" class="form-label required">Caller Name</label>
+                            <select id="nameSelect" name="callerName" class="form-select" required disabled>
+                                <option value="" selected disabled>-- Choose District Above --</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="dateInput" class="form-label required">Date</label>
+                            <input type="date" id="dateInput" name="date" class="form-control" required>
+                        </div>
+                        
+                        <!-- HIDDEN CUSTOM CALLER NAME INPUT FIELD -->
+                        <div class="col-md-12 d-none" id="customCallerWrapper">
+                            <div class="p-3 custom-name-box rounded">
+                                <label for="customCallerName" class="form-label required fw-bold text-danger">Type Caller Name (Not available in list)</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-danger text-white"><i class="fa-solid fa-user-plus"></i></span>
+                                    <input type="text" id="customCallerName" class="form-control" placeholder="Enter Full Name of Caller">
+                                </div>
+                                <small class="text-muted">Since you selected "Other / Not in List", this field is completely mandatory.</small>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- SECTION 2: Master Controller Field -->
+                    <div class="section-title">2. Target Control Metric</div>
+                    <div class="row g-3">
+                        <div class="col-md-12">
+                            <div class="p-3 bg-light border rounded">
+                                <label for="totalNotConnected" class="form-label required fw-bold text-dark">Total Not Connected Call Done</label>
+                                <input type="number" id="totalNotConnected" class="form-control form-control-lg border-primary" min="0" placeholder="Enter target call sum" required>
+                                <small class="text-muted">Must accurately match the addition sum of all 9 operational status fields below.</small>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- SECTION 3: Call Status Breakdown Fields -->
+                    <div class="section-title">3. Operational Status Categorization</div>
+                    <div class="row g-3">
+                        <div class="col-md-4"><label class="form-label required">Total Call Not Picked</label><input type="number" id="notPicked" class="form-control metric-field" min="0" value="0" required></div>
+                        <div class="col-md-4"><label class="form-label required">Out of coverage</label><input type="number" id="outOfCoverage" class="form-control metric-field" min="0" value="0" required></div>
+                        <div class="col-md-4"><label class="form-label required">Wrong Number</label><input type="number" id="wrongNumber" class="form-control metric-field" min="0" value="0" required></div>
+                        <div class="col-md-4"><label class="form-label required">Number Busy</label><input type="number" id="numberBusy" class="form-control metric-field" min="0" value="0" required></div>
+                        <div class="col-md-4"><label class="form-label required">Switch Off</label><input type="number" id="switchOff" class="form-control metric-field" min="0" value="0" required></div>
+                        <div class="col-md-4"><label class="form-label required">Denied For Screening</label><input type="number" id="deniedScreening" class="form-control metric-field" min="0" value="0" required></div>
+                        <div class="col-md-4"><label class="form-label required">Call Back Later</label><input type="number" id="callBackLater" class="form-control metric-field" min="0" value="0" required></div>
+                        <div class="col-md-4"><label class="form-label required">Family Covered</label><input type="number" id="familyCovered" class="form-control metric-field" min="0" value="0" required></div>
+                        <div class="col-md-4 d-none d-md-block"></div>
+                    </div>
+                    <!-- SECTION 4: APPOINTMENT SUMMARY CHECK -->
+                    <div class="section-title">4. Appointment Summary Check</div>
+                    <p class="text-muted small mb-2">Note: Total Appointment Confirmed W+D (Right Side) must be greater than or equal to (&ge;) Total Appointment Confirm Calls (Left Side).</p>
+                    <div class="row g-3 appointment-comparison-box p-2 rounded">
+                        
+                        <!-- LEFT SIDE: Total Appointment Confirm Calls -->
+                        <div class="col-md-6">
+                            <div class="p-3 border rounded highlight-box-calls">
+                                <label for="appointmentConfirmCalls" class="form-label required text-success fw-bold">Total Appointment Confirm Calls</label>
+                                <input type="number" id="appointmentConfirmCalls" class="form-control form-control-lg metric-field border-success" min="0" value="0" required>
+                                <small class="text-muted">Calculated part of Section 3 sum</small>
+                            </div>
+                        </div>
+                        <!-- RIGHT SIDE: Total Appointment Confirmed W+D -->
+                        <div class="col-md-6">
+                            <div class="p-3 border rounded highlight-box-wd">
+                                <label for="totalAppointmentWD" class="form-label required fw-bold text-dark">Total Appointment Confirmed W+D</label>
+                                <input type="number" id="totalAppointmentWD" class="form-control form-control-lg border-success" min="0" value="0" required>
+                                <small class="text-muted">Expected to be higher or equal</small>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Errors container -->
+                    <div id="errorContainer" class="mt-4 d-none">
+                        <div class="alert alert-danger"><ul id="errorList" class="mb-0"></ul></div>
+                    </div>
+                    <div class="text-end mt-4 pt-3 border-top">
+                        <button type="reset" class="btn btn-outline-secondary btn-lg me-2">Reset</button>
+                        <button type="submit" class="btn btn-primary btn-lg px-5"><i class="fa-solid fa-paper-plane me-1"></i> Send to Google Sheet</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- SweetAlert2 Alert System -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<!-- Pointing exactly to lowecase for safety execution -->
+<script src="script.js"></script>
+</body>
+</html>
